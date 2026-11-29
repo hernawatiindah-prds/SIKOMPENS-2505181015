@@ -1,0 +1,23 @@
+# Folder hasil kompilasi NetBeans / Ant (wajib dikecualikan dari repo)
+/build/
+/dist/
+*.class
+*.jar
+*.war
+*.ear
+
+# Konfigurasi privat NetBeans & IDE
+/nbproject/private/
+/.nb-gradle/
+/.vscode/
+/.idea/
+
+# Berkas hasil ekspor & serialisasi pengujian lokal
+*.csv
+*.ser
+*.log
+
+# Berkas sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
