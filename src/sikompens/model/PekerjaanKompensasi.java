@@ -35,8 +35,14 @@ public abstract class PekerjaanKompensasi implements Verifiable, Serializable {
     public void setDurasiJam(int durasiJam) { this.durasiJam = durasiJam; }
     public boolean isStatusSelesai() { return statusSelesai; }
     public void setStatusSelesai(boolean statusSelesai) { this.statusSelesai = statusSelesai; }
+    
+    /**
+     * Menghasilkan label kategori pekerjaan ("AKADEMIK" atau "FASILITAS") secara polimorfik
+     * tanpa memerlukan pengecekan tipe objek menggunakan operator instanceof.
+     *
+     * @return teks label kategori pekerjaan kompensasi
+     */
 
-    // Method abstrak untuk polimorfisme tampilan
     public abstract String getJenisLabel();
     public abstract String getDeskripsiDetail();
 

@@ -37,6 +37,17 @@ public class KompensasiController {
         return kompensasiDAO.findAll();
     }
 
+    /**
+     * Menyaring daftar pekerjaan kompensasi berdasarkan kata kunci (NIM atau detail tugas)
+     * dan kategori, lalu mengurutkannya berdasarkan potensi pengurangan jam terbesar
+     * atau ID pekerjaan terbaru secara menurun.
+     *
+     * @param sumber           daftar sumber pekerjaan kompensasi dari basis data
+     * @param keyword          kata kunci pencarian (diabaikan jika kosong)
+     * @param filterJenis      kategori filter ("SEMUA", "AKADEMIK", atau "FASILITAS")
+     * @param urutJamTerbanyak true untuk mengurutkan berdasarkan konversi jam terbesar
+     * @return daftar pekerjaan kompensasi hasil penyaringan dan pengurutan
+     */
     public List<PekerjaanKompensasi> filterDanUrutkan(List<PekerjaanKompensasi> sumber, String keyword, String filterJenis, boolean urutJamTerbanyak) {
         return sumber.stream()
                 .filter(p -> keyword == null || keyword.trim().isEmpty()
@@ -50,6 +61,13 @@ public class KompensasiController {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Menghitung total potensi pengurangan jam kompensasi yang dikelompokkan
+     * ke dalam kategori AKADEMIK dan FASILITAS menggunakan perhitungan polimorfik.
+     *
+     * @param daftar daftar pekerjaan kompensasi yang akan direkapitulasi
+     * @return peta (Map) berisi total konversi jam untuk kunci "AKADEMIK" dan "FASILITAS"
+     */
     public Map<String, Integer> hitungRekapJamPerKategori(List<PekerjaanKompensasi> daftar) {
         Map<String, Integer> rekap = new HashMap<>();
         rekap.put("AKADEMIK", 0);
@@ -61,6 +79,21 @@ public class KompensasiController {
         return rekap;
     }
 
+    /**
+     * Memvalidasi masukan pengajuan tugas baru dan menyimpannya ke basis data melalui DAO.
+     * Durasi dasar wajib berupa bilangan bulat dalam rentang 1 hingga 40 jam agar tidak
+     * melampaui batas maksimal kompensasi dalam satu periode pengajuan.
+     *
+     * @param jenis         kategori kompensasi ("AKADEMIK" atau "FASILITAS")
+     * @param mhs           objek mahasiswa pemilik tanggungan kompensasi
+     * @param namaPekerjaan deskripsi singkat pekerjaan kompensasi
+     * @param durasiText    teks durasi jam dasar dari form masukan
+     * @param matkul        nama mata kuliah (wajib untuk kategori AKADEMIK)
+     * @param dosen         dosen pengampu (wajib untuk kategori AKADEMIK)
+     * @param lokasiLab     nama laboratorium/ruangan (wajib untuk kategori FASILITAS)
+     * @throws ValidationException jika mahasiswa belum dipilih, bidang wajib kosong, atau durasi di luar 1–40 jam
+     * @throws DatabaseException   jika terjadi kegagalan penyimpanan ke MySQL
+     */
     public void tambahKompensasi(String jenis, Mahasiswa mhs, String namaPekerjaan, String durasiText,
                                  String matkul, Dosen dosen, String lokasiLab)
             throws ValidationException, DatabaseException {
@@ -110,6 +143,16 @@ public class KompensasiController {
         kompensasiDAO.delete(idPekerjaan);
     }
 
+    /**
+     * Mengesahkan pekerjaan kompensasi menggunakan kode otorisasi kategori terkait
+     * ("DOSEN-POLMED" untuk Akademik atau "LABORAN-POLMED" untuk Fasilitas) dan secara
+     * atomik mengurangi sisa jam kompensasi mahasiswa di basis data.
+     *
+     * @param pekerjaan     objek pekerjaan kompensasi yang akan diverifikasi
+     * @param kodeOtorisasi kode otorisasi dari dosen pengampu atau laboran
+     * @throws InvalidVerificationException jika kode otorisasi salah atau pekerjaan sudah berstatus selesai
+     * @throws DatabaseException            jika pembaruan transaksi di MySQL gagal
+     */
     public void verifikasiKompensasi(PekerjaanKompensasi pekerjaan, String kodeOtorisasi)
             throws InvalidVerificationException, DatabaseException {
         kompensasiDAO.verifikasiDanKurangiJam(pekerjaan, kodeOtorisasi);
